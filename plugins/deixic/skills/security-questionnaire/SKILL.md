@@ -11,6 +11,12 @@ A questionnaire answer about this company must come from its own record, not fro
 
 `read` with `{"read": "whoami"}` before anything else. It names the organization and workspace this connection reads and the signed-in person. If the question is about a different organization or workspace (the person named another company, team or workspace), stop: say which workspace this connection reads, and that answering from it would describe the wrong company. Give the re-consent path `whoami` returns (re-run `/mcp` sign-in and pick the other organization). Never answer one workspace's question from another's records.
 
+## Buyer portal links
+
+When the person supplies a portal link and asks to send unresolved questions to review, pass that request and the link to Dex with `ask_human`. Ask Dex to open the assessment in hosted Browser Use and return the saved Deixic questionnaire ID. Direct the person to the hosted desktop if sign-in is required. When they ask to apply approved answers, give Dex the saved questionnaire ID and ask it to reopen the assessment, fill matching fields, and report what it verified. Leave final submission to the person.
+
+## Files and pasted questions
+
 1. Read the questions from the file or text the person gave you. Keep each question's number and exact wording.
 2. For each question, or a batch of related ones, ask Dex with `ask_human`: give the exact question text and ask what this company's Deixic records establish, with the source record for each fact. Send a fresh `idempotency_key`, and pass a returned `resume_token` back until the state is `completed`.
 3. Where a single page holds the fact (a policy, a control's tests, a vendor), `read` with the read `search` finds, and quote the result.
