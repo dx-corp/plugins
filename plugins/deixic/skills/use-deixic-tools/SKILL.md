@@ -12,7 +12,7 @@ The Deixic MCP server lists six tools, the same six Dex uses. Deixic runs each c
 - `read`: what a Deixic page shows. `{"read": "catalog"}` lists every read; `{"read": "whoami"}` names the organization and workspace this connection reads, the signed-in person, and how to re-consent for another organization (re-run `/mcp` sign-in and pick it). For example, failing tests: `{"read": "ListControlTests", "params": {"states": ["FRAMEWORK_COVERAGE_STATE_FAILING"]}}`; one test: `GetComplianceCheck` with `check_object_id`; one control: `GetControlDetail` with `control_id`; report datasets: `ListReportDatasets`, then `QueryReport` with a `definition`.
 - `call`: a read `search` found, such as a connected-system read (`{"name": ..., "arguments": {"connection_id": ..., ...}}`).
 - `run`: up to eight `read`, `search` and `call` steps in one request.
-- `act`: a change `search` found. Preview it (`phase: "preview"`), then submit the same `op` and `args`, adding the returned `plan_digest`. A submit only requests the change; the person approves it in the Deixic UI.
+- `act`: a change `search` found. Preview it (`phase: "preview"`), then submit the same `op` and `args`, adding the returned `plan_digest`. A submit runs the change after the workspace's policy and Dex's background review; it waits for a person in the Deixic UI only when the workspace's policy requires approval or "Ask before changes" is on.
 - `ask_human`: ask Dex, Deixic's agent.
 
 ## Order of work

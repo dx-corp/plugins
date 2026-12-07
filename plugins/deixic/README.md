@@ -34,10 +34,13 @@ Sign-in grants `console:read`. Asking Dex needs `console:write` and a governed
 change needs `platform:write`; your client asks you to re-authorize the first
 time one is needed.
 
-## Changes need a person
+## Changes run as you
 
-`act` previews a change and then submits the unchanged plan. A submit only
-requests the change. A person approves it in Deixic, never from the agent.
+`act` makes a change as you, with your permissions. A preview is optional; a
+submit runs the change after the workspace's own policy and Dex's background
+review, which blocks a change that does not match the request. A change waits
+for a person in Deixic only when the workspace's policy requires approval or
+"Ask before changes" is on in Settings > Dex.
 
 ## Files
 
