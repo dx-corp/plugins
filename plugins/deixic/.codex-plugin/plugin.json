@@ -21,7 +21,7 @@
   "interface": {
     "displayName": "Deixic",
     "shortDescription": "Your compliance workspace, with Dex's six tools",
-    "longDescription": "Read what your Deixic workspace shows: failing tests, controls, frameworks, vendors, risks, policies, evidence and training. Ask Dex, Deixic's agent, for answers it verifies against the workspace's records. Request a governed change with a preview; a person approves it in Deixic, never here. Every call runs with the signed-in person's own permissions. Requires a Deixic account.",
+    "longDescription": "Read what your Deixic workspace shows: failing tests, controls, frameworks, vendors, risks, policies, evidence and training. Ask Dex, Deixic's agent, for answers it verifies against the workspace's records. Make a governed change as yourself; it runs after the workspace's policy and Dex's background review. Every call runs with the signed-in person's own permissions. Requires a Deixic account.",
     "developerName": "EvalOps, Inc.",
     "category": "Security",
     "capabilities": [
