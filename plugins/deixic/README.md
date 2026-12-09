@@ -39,8 +39,7 @@ time one is needed.
 `act` makes a change as you, with your permissions. A preview is optional; a
 submit runs the change after the workspace's own policy and Dex's background
 review, which blocks a change that does not match the request. A change waits
-for a person in Deixic only when the workspace's policy requires approval or
-"Ask before changes" is on in Settings > Dex.
+for a person in Deixic only when the workspace's policy requires approval.
 
 ## Files
 
