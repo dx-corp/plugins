@@ -15,6 +15,14 @@ and commands that use it.
   `triage-failing-tests`, `fix-failing-test` and `answer-evidence-request`.
 - Commands: `/deixic:failing`, `/deixic:fix <test>` and `/deixic:status`.
 
+## Before changing code review
+
+Ask “If AI alone can approve pull requests, which buyer questionnaire answers
+should we revisit?” The change-check skill traces the affected facts to saved
+answers and individual choices in your workspace. It reports possible conflicts
+privately and leaves answers and repository settings unchanged. It cannot rule
+out commitments in uncited text or establish what a buyer received.
+
 ## Install
 
 | Client | How |
