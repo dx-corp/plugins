@@ -23,6 +23,17 @@ answers and individual choices in your workspace. It reports possible conflicts
 privately and leaves answers and repository settings unchanged. It cannot rule
 out commitments in uncited text or establish what a buyer received.
 
+## After a production change
+
+Ask “Which customer commitments depend on this test, and did our systems
+observe this deployed commit?” Give the test and full source SHA. Name the
+GitHub repository to compare the workload to Code Reviews and the connected
+pull request, including the commit reviewed before a squash merge. Name a
+questionnaire or audit to include its evidence. The skill follows the test's
+links to specific clauses and Trust Center items. It reports source records,
+observation times and gaps separately. A matching commit alone cannot prove
+who approved a change or establish that an audit covered every release.
+
 ## Install
 
 | Client | How |

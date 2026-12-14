@@ -17,11 +17,12 @@ function matches(sources = [], dependencies) {
   });
 }
 
-export async function reviewImpact(read, { organizationId, workspaceId, questionnaireId, changes }) {
+export async function workspaceReader(read, { organizationId, workspaceId }) {
   async function get(name, params) {
     const result = await read({ read: name, params });
     const page = result?.structuredContent ?? result;
-    if (result?.isError || page?.read !== name || !page.data || page.incomplete) {
+    if (result?.isError || page?.isError || page?.error || page?.read !== name ||
+        !page.data || page.incomplete) {
       throw new Error(`Cannot establish coverage from ${name}.`);
     }
     return page;
@@ -30,6 +31,16 @@ export async function reviewImpact(read, { organizationId, workspaceId, question
   const { data } = await get("whoami", {});
   if (!organizationId || !workspaceId || data.organization?.id !== organizationId ||
       data.workspace?.id !== workspaceId) throw new Error("Different Deixic workspace.");
+  return get;
+}
+
+export async function reviewImpact(read, scope) {
+  return reviewImpactInWorkspace(await workspaceReader(read, scope), scope);
+}
+
+// Share the same scoped reader when combining the questionnaire with other owners.
+export async function reviewImpactInWorkspace(get, scope) {
+  const { questionnaireId, changes } = scope;
   if (!questionnaireId || !Array.isArray(changes) || !changes.length ||
       changes.some(change => !themes.has(change))) throw new Error("Specify the questionnaire and review changes.");
 
