@@ -5,6 +5,7 @@ const themes = new Map([
   ["process", "change.management_process"],
   ["branch", "change.review_required"],
   ["checks", "change.checks_required"],
+  ["signed_commits", "change.signed_commits"],
 ]);
 
 function matches(sources = [], dependencies) {
@@ -48,7 +49,9 @@ export async function reviewImpactInWorkspace(get, scope) {
   for (const change of new Set(changes)) {
     const theme = themes.get(change);
     const join = await get("GetEvidenceJoin", { theme_id: theme });
-    const keys = join.data.themes?.find(row => row.themeId === theme)?.factKeys;
+    const matching = join.data.themes?.filter(row => row.themeId === theme);
+    if (join.next || matching?.length !== 1) throw new Error(`Unbound theme ${theme}.`);
+    const keys = matching[0].factKeys;
     if (!Array.isArray(keys) || !keys.length || keys.some(key => typeof key !== "string" || !key)) throw new Error(`No dependencies for ${theme}.`);
     for (const key of keys) {
       if (!dependencies.has(key)) dependencies.set(key, new Set());
@@ -78,7 +81,7 @@ export async function reviewImpactInWorkspace(get, scope) {
       const facts = matches(q.sources, dependencies);
       const options = (q.optionAnswers ?? []).flatMap((option, index) => {
         const links = matches(option.sources, dependencies);
-        return links.length ? [{ index, selected: Boolean(option.selected), facts: links }] : [];
+        return links.length ? [{ index, selected: option.selected === true, facts: links }] : [];
       });
       if (facts.length || options.length) {
         candidates.push({
