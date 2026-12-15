@@ -68,28 +68,80 @@ function impact(view, checkObjectId, gaps) {
     sources: sources.map(({ kind, state, readAt, newestObservedAt }) => ({ kind, state, readAt, newestObservedAt })) };
 }
 
-async function sharedControls(get, answers, graph, gaps) {
-  const facts = new Set(answers.candidates.flatMap(q => [
-    ...q.facts, ...q.options.filter(option => option.selected).flatMap(option => option.facts),
-  ]).map(link => link.fact));
-  if (!facts.size) {
+// A library rule can have current test-to-control mappings without owning
+// an assessment receipt. Never treat a changed or broken receipt as that case.
+async function mappedRule(get, view, data) {
+  const { record, verification } = data;
+  const { typeId, schemaRevision, objectId, values = [] } = record;
+  const node = view.nodes.find(n => n.id === objectId);
+  const field = name => values.filter(v => v.fieldId === name);
+  const rules = field("external_test_id");
+  const lifecycle = field("library_lifecycle");
+  if (!id(typeId) || !id(schemaRevision) || verification.receiptId ||
+      [view.start, node].some(n => n.typeId !== typeId || n.state || n.observedAt) ||
+      view.edges?.some(e => e.sourceId === objectId && e.kind === "assessed_by") ||
+      lifecycle.length !== 1 || lifecycle[0].enumValue !== "active" ||
+      rules.length !== 1 || !id(rules[0].text)) throw new Error("Unbound rule.");
+  const page = await get("GetBusinessObjectType", { type_id: typeId, revision: schemaRevision });
+  const type = page.data.definition;
+  if (page.next || type?.typeId !== typeId || type.revision !== schemaRevision ||
+      type.blueprintSource?.blueprintId !== "compliance-records" ||
+      type.blueprintSource.sourceTypeId !== "rule_definition") throw new Error("Unbound rule type.");
+  return rules[0].text;
+}
+
+async function answerLinks(get, answers, graph, view, gaps) {
+  const citations = new Map();
+  for (const { questionId, facts, options } of answers.candidates) {
+    const cite = (links, location) => {
+      for (const fact of new Set(links.map(link => link.fact))) {
+        if (!citations.has(fact)) citations.set(fact, []);
+        citations.get(fact).push(location);
+      }
+    };
+    cite(facts, { questionId });
+    for (const option of options) {
+      if (option.selected) cite(option.facts, { questionId, optionIndex: option.index });
+    }
+  }
+  if (!citations.size) {
     gaps.add("no_cited_answer_facts");
-    return [];
+    return graph.receipt ? { sharedControls: [] } : {};
   }
-  const { data } = await get("GetControlTestDetail", { test_object_id: graph.checkObjectId, resource_limit: 1 });
-  if (data.record?.objectId !== graph.checkObjectId || data.verification?.testObjectId !== graph.checkObjectId ||
-      !graph.receipt || data.verification.receiptId !== graph.receipt.id) throw new Error("Test receipt changed.");
+  const { data, next } = await get("GetControlTestDetail", { test_object_id: graph.checkObjectId, resource_limit: 1 });
+  if (next || data.record?.objectId !== graph.checkObjectId || data.verification?.testObjectId !== graph.checkObjectId ||
+      (graph.receipt && data.verification.receiptId !== graph.receipt.id)) throw new Error("Test receipt changed.");
   if (data.updating || data.unavailableSources?.length || data.verification.stale) gaps.add("test_data_incomplete");
-  const matches = [];
-  for (const fact of facts) {
-    const join = (await get("GetEvidenceJoin", { fact_key: fact })).data;
-    if (join.factKeys?.length !== 1 || join.factKeys[0] !== fact) throw new Error("Unbound fact.");
-    const keys = new Set((join.controls ?? []).map(c => c.controlKey).filter(id));
-    const shared = (data.controls ?? []).filter(c => keys.has(c.controlKey) && graph.controls.includes(c.controlObjectId));
-    if (!shared.length) gaps.add("fact_without_shared_control");
-    matches.push({ fact, controls: shared.map(({ controlObjectId, controlKey }) => ({ controlObjectId, controlKey })) });
+  let ruleId;
+  if (!graph.receipt) {
+    if (answers.updating || gaps.has("partial_impact_view") || gaps.has("test_data_incomplete")) {
+      throw new Error("Incomplete rule mappings.");
+    }
+    ruleId = await mappedRule(get, view, data);
+    gaps.add("rule_mapping_without_receipt");
   }
-  return matches;
+  const controlKeys = new Map(view.nodes.filter(n => n.kind === "control").map(n => [n.id, n.detail]));
+  const sharedControls = [], mappedAnswers = [];
+  for (const [fact, locations] of citations) {
+    const page = await get("GetEvidenceJoin", { fact_key: fact });
+    const join = page.data;
+    if (page.next || join.factKeys?.length !== 1 || join.factKeys[0] !== fact) throw new Error("Unbound fact.");
+    const keys = new Set((join.controls ?? []).map(c => c.controlKey).filter(id));
+    const controls = [];
+    for (const { controlKey, controlObjectId } of data.controls ?? []) {
+      if (!keys.has(controlKey) || !graph.controls.includes(controlObjectId)) continue;
+      if (ruleId && (controlKeys.get(controlObjectId) !== controlKey ||
+          !Array.isArray(join.ruleIds) || !join.ruleIds.includes(ruleId))) continue;
+      controls.push({ controlObjectId, controlKey });
+    }
+    if (!controls.length) gaps.add("fact_without_shared_control");
+    if (ruleId) {
+      for (const control of controls) {
+        for (const location of locations) mappedAnswers.push({ ...location, fact, ruleId, ...control });
+      }
+    } else sharedControls.push({ fact, controls });
+  }
+  return ruleId ? { mappedAnswers } : { sharedControls };
 }
 
 function population(data, checkObjectId, gaps) {
@@ -321,7 +373,7 @@ export async function traceProductionChange(read, scope) {
     if (result.answers) {
       if (result.answers.updating || result.answers.candidates.some(q => q.evidenceChanged)) gaps.add("answer_evidence_changed");
       try {
-        result.sharedControls = await sharedControls(get, result.answers, graph, gaps);
+        Object.assign(result, await answerLinks(get, result.answers, graph, view.data, gaps));
       } catch { gaps.add("answer_control_join_unavailable"); }
     }
   }

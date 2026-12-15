@@ -30,8 +30,10 @@ observe this deployed commit?” Give the test and full source SHA. Name the
 GitHub repository to compare the workload to Code Reviews and the connected
 pull request, including the commit reviewed before a squash merge. Name a
 questionnaire or audit to include its evidence. The skill follows the test's
-links to specific clauses and Trust Center items. It reports source records,
-observation times and gaps separately. A matching commit alone cannot prove
+links to specific clauses and Trust Center items. For a commit signing change,
+it also identifies answers that cite the mapped signing requirement. It flags
+missing test receipts and reports source records, observation times and gaps
+separately. A matching commit alone cannot prove
 who approved a change or establish that an audit covered every release.
 
 ## Install
