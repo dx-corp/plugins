@@ -7,7 +7,7 @@ and commands that use it.
 ## What you get
 
 - The six tools Dex uses: `search`, `read`, `call`, `run`, `act` and
-  `ask_human`. Each call runs with your own Deixic permissions, so a result
+  `ask_dex`. Each call runs with your own Deixic permissions, so a result
   shows what the matching Deixic page shows you.
 - Skills: `security-compliance` (sends any question about the company's security
   or compliance to Deixic and Dex instead of answering from general knowledge),

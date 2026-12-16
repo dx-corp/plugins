@@ -13,7 +13,7 @@ Some changes quietly break a control the company is audited on: turning off MFA 
 
 1. Summarize the change in one or two plain sentences: the systems, resources and settings it touches, for example the repository, the cloud project, the IAM role, the setting name.
 2. For a proposed code review change, run the buyer answer check below before reporting. Keep a request just about buyer answers read-only and skip the control investigation in steps 3 and 4.
-3. Ask Dex with `ask_human`: which of this company's controls and tests cover those systems and settings, what their current results are, and whether the change as described would make any of them fail. Include every concrete name. Send a fresh `idempotency_key` and pass a returned `resume_token` back until the state is `completed`.
+3. Ask Dex with `ask_dex`: which of this company's controls and tests cover those systems and settings, what their current results are, and whether the change as described would make any of them fail. Include every concrete name. Send a fresh `idempotency_key` and pass a returned `resume_token` back until the state is `completed`.
 4. For the tests Dex names, `read` with `{"read": "ListControlTestResults", "params": {"test_object_ids": [...]}}` for each test's per-resource results, the rule it compares against and when each resource was observed. A native check comes back in `unavailable_test_object_ids` by design: `read` with `{"read": "GetComplianceCheck", "params": {"check_object_id": ...}}` for those.
 5. Report to the person:
    - each affected control or test, its current result and when it was observed, and whether the change risks failing it, with the Deixic record link;
@@ -60,8 +60,8 @@ Import `traceProductionChange` from the adjacent `production-proof.mjs` where th
 
 ## When Dex asks a question back
 
-`ask_human` can come back with `open_questions` (state `input_required`) instead of an answer. Do not keep passing only the `resume_token`; the turn waits for an answer. For each open question:
-- if the person's request already answers it, Dex with `ask_human` again with the `resume_token`, that question's `id` as `question_id`, the answer in `answer`, and a fresh `idempotency_key`;
+`ask_dex` can come back with `open_questions` (state `input_required`) instead of an answer. Do not keep passing only the `resume_token`; the turn waits for an answer. For each open question:
+- if the person's request already answers it, Dex with `ask_dex` again with the `resume_token`, that question's `id` as `question_id`, the answer in `answer`, and a fresh `idempotency_key`;
 - otherwise ask the person that question in plain words, then pass their answer back the same way.
 
 A handoff (an approval or an action confirmation) is different: only the person decides it, in the Deixic UI at the returned `thread_url`. Give them the link.

@@ -22,14 +22,14 @@ Use your own knowledge only to explain general terms ("what is a Type 2 report")
 
 ## How
 
-1. Ask Dex with `ask_human`. Put the person's full question in `message`, with every concrete name you have: framework, control, system, repository, vendor, person, date. Keep "I", "my" and "me" as the person said them. Send a fresh `idempotency_key`. Pass a returned `resume_token` back until the state is `completed`.
+1. Ask Dex with `ask_dex`. Put the person's full question in `message`, with every concrete name you have: framework, control, system, repository, vendor, person, date. Keep "I", "my" and "me" as the person said them. Send a fresh `idempotency_key`. Pass a returned `resume_token` back until the state is `completed`.
 2. For a single page's facts, `read` with `{"read": "next"}` (the workspace's next step), `{"read": "catalog"}` (every read), or the specific read `search` finds. Use `run` to batch several reads.
 3. Answer from what Deixic returned, with citations as below.
 
 ## When Dex asks a question back
 
-`ask_human` can come back with `open_questions` (state `input_required`) instead of an answer. Do not keep passing only the `resume_token`; the turn waits for an answer. For each open question:
-- if the person's request already answers it, Dex with `ask_human` again with the `resume_token`, that question's `id` as `question_id`, the answer in `answer`, and a fresh `idempotency_key`;
+`ask_dex` can come back with `open_questions` (state `input_required`) instead of an answer. Do not keep passing only the `resume_token`; the turn waits for an answer. For each open question:
+- if the person's request already answers it, Dex with `ask_dex` again with the `resume_token`, that question's `id` as `question_id`, the answer in `answer`, and a fresh `idempotency_key`;
 - otherwise ask the person that question in plain words, then pass their answer back the same way.
 
 A handoff (an approval or an action confirmation) is different: only the person decides it, in the Deixic UI at the returned `thread_url`. Give them the link.

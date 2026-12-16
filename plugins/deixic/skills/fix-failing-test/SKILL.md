@@ -10,7 +10,7 @@ The fix lands in the person's own repository. Deixic re-runs the test after the 
 ## 1. Read the failure
 - Find the test: `read` with `{"read": "ListControlTests", "params": {"states": ["FRAMEWORK_COVERAGE_STATE_FAILING"], "search": <the name>}}`, or use the id given.
 - `read` with `{"read": "GetComplianceCheck", "params": {"check_object_id": ...}}`: list every failing resource and the evidence that shows the failure (the setting read, its value, the expected value).
-- For the SLA deadline and any earlier fix, ask Dex with `ask_human`; pass any returned `resume_token` back until it answers.
+- For the SLA deadline and any earlier fix, ask Dex with `ask_dex`; pass any returned `resume_token` back until it answers.
 
 ## 2. Find where the setting is managed
 Search the current repository before writing anything:
@@ -28,4 +28,4 @@ Search the current repository before writing anything:
 - Use `gh pr create`. Do not merge.
 
 ## 5. Report
-Give the PR link, the resources it fixes, and any failing resource it does not fix and why. If the person wants an owner assigned in Deixic, ask Dex with `ask_human`; Dex prepares it and the person approves it in Deixic.
+Give the PR link, the resources it fixes, and any failing resource it does not fix and why. If the person wants an owner assigned in Deixic, ask Dex with `ask_dex`; Dex prepares it and the person approves it in Deixic.
