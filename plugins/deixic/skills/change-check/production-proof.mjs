@@ -344,6 +344,13 @@ async function githubReview(get, scope, rows, gaps) {
     reviewerEligibility: "unverified", requiredChecks: "unknown" };
 }
 
+export async function readImpact(get, checkObjectId, gaps) {
+  if (!id(checkObjectId)) throw new Error("Specify a test object.");
+  const { data: view, next } = await get("GetImpactView", { check_object_id: checkObjectId });
+  if (next) throw new Error("Unexpected impact continuation.");
+  return { graph: impact(view, checkObjectId, gaps), view };
+}
+
 export async function traceProductionChange(read, scope) {
   const { checkObjectId, questionnaireId, auditId, sourceSha, expectedMerge } = scope;
   if (!id(checkObjectId) || (sourceSha !== undefined && (!id(sourceSha) || !/^[0-9a-f]{40}$/.test(sourceSha))) ||
@@ -360,9 +367,7 @@ export async function traceProductionChange(read, scope) {
   }
   const get = await workspaceReader(read, scope);
   const gaps = new Set();
-  const view = await get("GetImpactView", { check_object_id: checkObjectId });
-  if (view.next) throw new Error("Unexpected impact continuation.");
-  const graph = impact(view.data, checkObjectId, gaps);
+  const { graph, view } = await readImpact(get, checkObjectId, gaps);
   const result = { graph, authorization: "unverified", periodConclusion: "unknown" };
   // A missing optional entitlement must never prompt a wider read or erase
   // another owner's evidence. Keep raw RPC errors out of the report.
@@ -373,7 +378,7 @@ export async function traceProductionChange(read, scope) {
     if (result.answers) {
       if (result.answers.updating || result.answers.candidates.some(q => q.evidenceChanged)) gaps.add("answer_evidence_changed");
       try {
-        Object.assign(result, await answerLinks(get, result.answers, graph, view.data, gaps));
+        Object.assign(result, await answerLinks(get, result.answers, graph, view, gaps));
       } catch { gaps.add("answer_control_join_unavailable"); }
     }
   }

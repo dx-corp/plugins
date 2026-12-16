@@ -23,6 +23,16 @@ answers and individual choices in your workspace. It reports possible conflicts
 privately and leaves answers and repository settings unchanged. It cannot rule
 out commitments in uncited text or establish what a buyer received.
 
+## Before reducing log retention
+
+Ask “Would this Terraform plan shorten CloudWatch retention below a customer
+commitment?” Give the test and a trusted plan for the proposed revision.
+The change-check skill compares in-place updates with linked, confirmed
+contract minimums. It keeps citations and the suggested setting in your
+signed-in session. For a private GitHub PR you can also request a neutral
+[retention advisory](skills/change-check/SKILL.md#terraform-log-retention).
+GitHub gets a short outcome without the plan, buyer, threshold or citations.
+
 ## After a production change
 
 Ask “Which customer commitments depend on this test, and did our systems

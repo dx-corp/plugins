@@ -1,6 +1,6 @@
 {
   "name": "deixic",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Use your Deixic workspace from ChatGPT and Codex with the six tools Dex uses: tests, controls, frameworks, vendors, risks, policies, evidence, training and evaluation results. Sends security and compliance questions to Deixic and Dex, fills security questionnaires from your records, checks changes against your controls, and fixes failing tests with pull requests.",
   "author": {
     "name": "EvalOps, Inc.",

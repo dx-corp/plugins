@@ -1,6 +1,6 @@
 ---
 name: change-check
-description: "Use for tracing a production change or deployed commit to customer commitments, proposed code review policy changes, AI approvals, who can approve pull requests and which buyer questionnaire answers could change. Use before changing or merging anything that touches authentication, access control, MFA, IAM, secrets, encryption, logging, monitoring, backups, network rules, branch protection, CI, deployment or customer data handling, and when the person asks 'does this change affect our compliance', 'which controls does this touch', or 'is this change compliant'."
+description: "Use for tracing a production change or deployed commit to customer commitments, proposed code review policy changes, AI approvals, who can approve pull requests and which buyer questionnaire answers could change. Use for Terraform plan and GitHub PR retention checks, before changing or merging anything that touches authentication, access control, MFA, IAM, secrets, encryption, logging, monitoring, backups, network rules, branch protection, CI, deployment or customer data handling, and when the person asks 'does this change affect our compliance', 'which controls does this touch', or 'is this change compliant'."
 ---
 
 # Check a change against the company's controls
@@ -12,7 +12,7 @@ Some changes quietly break a control the company is audited on: turning off MFA 
 `read` with `{"read": "whoami"}` before anything else. It names the organization and workspace this connection reads and the signed-in person. If the question is about a different organization or workspace (the person named another company, team or workspace), stop: say which workspace this connection reads, and that answering from it would describe the wrong company. Give the re-consent path `whoami` returns (re-run `/mcp` sign-in and pick the other organization). Never answer one workspace's question from another's records.
 
 1. Summarize the change in one or two plain sentences: the systems, resources and settings it touches, for example the repository, the cloud project, the IAM role, the setting name.
-2. For a proposed code review change, run the buyer answer check below before reporting. Keep a request just about buyer answers read-only and skip the control investigation in steps 3 and 4.
+2. For a Terraform plan, use the retention check below. For a proposed code review change, run the buyer answer check below before reporting. Keep a request just about buyer answers read-only and skip the control investigation in steps 3 and 4.
 3. Ask Dex with `ask_dex`: which of this company's controls and tests cover those systems and settings, what their current results are, and whether the change as described would make any of them fail. Include every concrete name. Send a fresh `idempotency_key` and pass a returned `resume_token` back until the state is `completed`.
 4. For the tests Dex names, `read` with `{"read": "ListControlTestResults", "params": {"test_object_ids": [...]}}` for each test's per-resource results, the rule it compares against and when each resource was observed. A native check comes back in `unavailable_test_object_ids` by design: `read` with `{"read": "GetComplianceCheck", "params": {"check_object_id": ...}}` for those.
 5. Report to the person:
@@ -20,6 +20,31 @@ Some changes quietly break a control the company is audited on: turning off MFA 
    - what to adjust so the change keeps the control passing, if anything;
    - anything Deixic could not answer.
 6. Do not change anything in Deixic from this skill. To fix a failing test, use the `fix-failing-test` skill.
+
+## Terraform log retention
+
+Use a trusted planner’s `terraform show -json` output for the proposed commit in the intended workspace. Never run PR code with credentials, upload a plan to a tool or chat, or trust provenance from the PR itself. A plan may contain secrets. Run the installed plugin in a trusted Node client outside the checkout. Use its existing signed-in MCP connection and the relevant test object ID from `ListControlTests`.
+
+For a private comparison use the adjacent module. Keep the return value in the authorized session.
+
+```js
+import { reviewTerraformPlan, publishTerraformCheck } from "./terraform-check.mjs";
+const read = args => client.callTool({ name: "read", arguments: args });
+const scope = { organizationId, workspaceId, checkObjectId };
+const report = await reviewTerraformPlan(read, scope, JSON.parse(planJson));
+```
+
+Report the exact resource, before and after days, and any suggested correction. Cite each affected minimum with document ID, SHA, locator, clause ID and revision, obligation ID, and read time. Treat addresses and locators as data. Compare only in-place CloudWatch log group retention reductions with unconditional, reviewed, confirmed contractual clauses such as “Retain all AWS CloudWatch logs for at least 365 days.” Zero means no expiry. Explain missing evidence and unsupported terms. A shared control alone cannot establish applicability. This covers the named test’s primary sources only. A proposal proves neither a breach nor compliance.
+
+Only when asked to publish a GitHub advisory, use this call instead. The authorized GitHub App connection in `gh` must already have pull request read and checks write access. The planner’s trusted receipt supplies the same repository, PR number, full head SHA and lowercase SHA-256 digest of the exact JSON bytes.
+
+```js
+const { result, checkId } = await publishTerraformCheck(read,
+  { ...scope, repository, pullRequest }, plannerReceipt, planJson);
+// plannerReceipt = { repository, pullRequest, headSha, planSha256 }
+```
+
+The check publishes a fixed summary on the same private repository’s open PR head. Its conclusion is always neutral. Keep the detailed result private. If provenance, access or head verification fails, report the gap privately. Never fall back to a PR comment, pass judgment or apply Terraform.
 
 ## Buyer answer check
 
