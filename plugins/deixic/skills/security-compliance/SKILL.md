@@ -1,6 +1,6 @@
 ---
 name: security-compliance
-description: "Use for any question about this company's security or compliance: SOC 2, ISO 27001, HIPAA, GDPR, PCI, controls, tests, evidence, policies, access reviews, MFA, vendors, risks, audits, auditors, security questionnaires, or 'are we compliant', 'what's failing', 'what should I fix first', 'are we ready for the audit'. Answers come from the company's Deixic records, not general knowledge."
+description: "Use when the person asks about this company's security or compliance posture in Deixic: SOC 2, ISO 27001, HIPAA, GDPR, PCI, controls, tests, evidence, policies, access reviews, MFA, vendors, risks, audits, auditors, security questionnaires, or 'are we compliant', 'what's failing', 'what should I fix first', 'are we ready for the audit'. Answers come from the company's Deixic records, not general knowledge."
 ---
 
 # Answer security and compliance questions from Deixic
@@ -16,13 +16,13 @@ The company keeps its security and compliance record in Deixic: what is in scope
 Call Deixic before answering whenever the answer depends on this company's own state:
 - "Are we SOC 2 compliant?", "How close are we to our audit?", "What's failing?", "What should I fix first?"
 - Anything about a named control, test, policy, vendor, risk, evidence item, access review, auditor request or framework requirement here.
-- Planning a change to authentication, access, infrastructure, logging, backups or data handling: check which controls and tests it touches (see the `change-check` skill).
+- When the person asks about a proposed change’s compliance impact, check which controls and tests it touches (see the `change-check` skill).
 
-Use your own knowledge only to explain general terms ("what is a Type 2 report"), and say so. For anything about this company, use Deixic.
+For general questions such as "what is a Type 2 report" or a request to use a different source, skip this skill.
 
 ## How
 
-1. Ask Dex with `ask_dex`. Put the person's full question in `message`, with every concrete name you have: framework, control, system, repository, vendor, person, date. Keep "I", "my" and "me" as the person said them. Send a fresh `idempotency_key`. Pass a returned `resume_token` back until the state is `completed`.
+1. Ask Dex with `ask_dex`. Put only the question and the identifiers needed to answer it in `message`. Exclude credentials, unrelated details, files, conversation history and memory. Keep "I", "my" and "me" as the person said them. Send a fresh `idempotency_key`. Pass a returned `resume_token` back until the state is `completed`.
 2. For a single page's facts, `read` with `{"read": "next"}` (the workspace's next step), `{"read": "catalog"}` (every read), or the specific read `search` finds. Use `run` to batch several reads.
 3. Answer from what Deixic returned, with citations as below.
 
