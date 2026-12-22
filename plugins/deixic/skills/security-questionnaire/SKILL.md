@@ -15,10 +15,10 @@ A questionnaire answer about this company must come from its own record, not fro
 
 When the person supplies a portal link and asks to send unresolved questions to review, pass that request and the link to Dex with `ask_dex`. Ask Dex to open the assessment in hosted Browser Use and return the saved Deixic questionnaire ID. Direct the person to the hosted desktop if sign-in is required. When they ask to apply approved answers, give Dex the saved questionnaire ID and ask it to reopen the assessment, fill matching fields, and report what it verified. Leave final submission to the person.
 
-## Files and pasted questions
+## Questionnaire drafts
 
-1. Read the questions from the file or text the person gave you. Keep each question's number and exact wording.
-2. For each question, or a batch of related ones, ask Dex with `ask_dex`: give the exact question text and ask what this company's Deixic records establish, with the source record for each fact. Send a fresh `idempotency_key`, and pass a returned `resume_token` back until the state is `completed`.
+1. Use the questions the person typed for this task or a Deixic questionnaire they identified. For a saved questionnaire, use `read` with `GetQuestionnaire` and its `questionnaire_id`. In Claude, never read or forward uploaded files, chat history, memory or summaries. For an attachment in Claude, use the copy in Deixic or ask for the relevant questions as text. In other clients, use a file only when the person provided it for this task. Keep each question's number and wording in the draft.
+2. For each question, or a batch of related ones, ask Dex with `ask_dex` what this company's Deixic records establish, with the source record for each fact. Send only the details needed to answer. Omit credentials and unrelated context. Send a fresh `idempotency_key`, and pass a returned `resume_token` back until the state is `completed`.
 3. Where a single page holds the fact (a policy, a control's tests, a vendor), `read` with the read `search` finds, and quote the result.
 4. Draft each answer:
    - the answer in the questionnaire's format (Yes/No/N.A. plus a short explanation if it asks for one);

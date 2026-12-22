@@ -1,6 +1,6 @@
 ---
 name: change-check
-description: "Use for tracing a production change or deployed commit to customer commitments, proposed code review policy changes, AI approvals, who can approve pull requests and which buyer questionnaire answers could change. Use for Terraform plan and GitHub PR retention checks, before changing or merging anything that touches authentication, access control, MFA, IAM, secrets, encryption, logging, monitoring, backups, network rules, branch protection, CI, deployment or customer data handling, and when the person asks 'does this change affect our compliance', 'which controls does this touch', or 'is this change compliant'."
+description: "Use when the person asks how a production change or deployed commit affects customer commitments or which buyer questionnaire answers could change if AI can approve pull requests. Check proposed code review policy changes, Terraform plan and GitHub PR retention, IAM or branch protection against Deixic controls when asked about compliance impact."
 ---
 
 # Check a change against the company's controls
@@ -13,7 +13,7 @@ Some changes quietly break a control the company is audited on: turning off MFA 
 
 1. Summarize the change in one or two plain sentences: the systems, resources and settings it touches, for example the repository, the cloud project, the IAM role, the setting name.
 2. For a Terraform plan, use the retention check below. For a proposed code review change, run the buyer answer check below before reporting. Keep a request just about buyer answers read-only and skip the control investigation in steps 3 and 4.
-3. Ask Dex with `ask_dex`: which of this company's controls and tests cover those systems and settings, what their current results are, and whether the change as described would make any of them fail. Include every concrete name. Send a fresh `idempotency_key` and pass a returned `resume_token` back until the state is `completed`.
+3. Ask Dex with `ask_dex`: which of this company's controls and tests cover those systems and settings, what their current results are, and whether the change as described would make any of them fail. Include only the resource names needed for the check. Keep code, credentials and plans out of tool arguments. Send a fresh `idempotency_key` and pass a returned `resume_token` back until the state is `completed`.
 4. For the tests Dex names, `read` with `{"read": "ListControlTestResults", "params": {"test_object_ids": [...]}}` for each test's per-resource results, the rule it compares against and when each resource was observed. A native check comes back in `unavailable_test_object_ids` by design: `read` with `{"read": "GetComplianceCheck", "params": {"check_object_id": ...}}` for those.
 5. Report to the person:
    - each affected control or test, its current result and when it was observed, and whether the change risks failing it, with the Deixic record link;

@@ -1,6 +1,6 @@
 {
   "name": "deixic",
-  "version": "0.11.0",
+  "version": "0.11.1",
   "description": "Use your Deixic workspace from ChatGPT and Codex with the six tools Dex uses: tests, controls, frameworks, vendors, risks, policies, evidence, training and evaluation results. Sends security and compliance questions to Deixic and Dex, fills security questionnaires from your records, checks changes against your controls, and fixes failing tests with pull requests.",
   "author": {
     "name": "EvalOps, Inc.",
@@ -20,7 +20,7 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "Deixic",
-    "shortDescription": "Your compliance workspace, with Dex's six tools",
+    "shortDescription": "Check compliance evidence",
     "longDescription": "Read what your Deixic workspace shows: failing tests, controls, frameworks, vendors, risks, policies, evidence and training. Ask Dex, Deixic's agent, for answers it verifies against the workspace's records. Make a governed change as yourself; it runs after the workspace's policy and Dex's background review. Every call runs with the signed-in person's own permissions. Requires a Deixic account.",
     "developerName": "EvalOps, Inc.",
     "category": "Security",
@@ -37,6 +37,7 @@
       "Which organization and workspace is this connection reading?"
     ],
     "brandColor": "#6857FE",
-    "logo": "./assets/dex-app-icon-flat.svg"
+    "logo": "./assets/dex-app-icon-flat.svg",
+    "supportURL": "https://www.deixic.com/support"
   }
 }
